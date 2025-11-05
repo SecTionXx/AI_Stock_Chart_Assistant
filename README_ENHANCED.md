@@ -14,8 +14,7 @@ run_enhanced_app.bat
 
 ### Option 2: Manual Launch
 ```bash
-cd C:\Users\kung2\Desktop\Claude\AI_Stock_Chart_Assistant
-python enhanced_stock_analyzer.py
+python main.py
 ```
 
 ### Option 3: Test Enhanced Features First
@@ -124,24 +123,25 @@ Expected output:
 
 ```
 AI_Stock_Chart_Assistant/
-├── enhanced_stock_analyzer.py     # Main enhanced application
-├── enhanced_error_handler.py      # Comprehensive error handling
-├── friendly_stock_analyzer.py     # User-friendly version
-├── stock_chart_analyzer.py        # Original version
-├── config.py                      # Configuration management
-├── error_handler.py              # Basic error handling
-├── test_enhanced_features.py      # Enhanced features testing
-├── test_app.py                   # Basic functionality testing
-├── requirements.txt              # Dependencies
-├── run_enhanced_app.bat          # Enhanced launcher
-├── run_friendly_app.bat          # Friendly launcher
-├── run_app.bat                   # Basic launcher
-├── README.md                     # This documentation
-├── QUICKSTART.md                 # Quick start guide
-└── Logs & Recovery Files:
-    ├── stock_analyzer_detailed.log  # Enhanced logging
-    ├── stock_analyzer.log           # Basic logging
-    └── app_recovery_state.json      # Recovery state (auto-generated)
+├── main.py                       # Main application entry point
+├── src/                          # Source code directory
+│   ├── core/                    # Core functionality
+│   │   ├── analyzer.py          # AI analysis engine
+│   │   ├── config.py            # Configuration management
+│   │   └── error_handler.py    # Comprehensive error handling
+│   ├── gui/                     # User interface
+│   │   ├── main_window.py       # Main application window
+│   │   └── components/          # UI components
+│   └── utils/                   # Utility modules
+├── data/                        # Application data
+│   ├── sessions/               # Session recovery files
+│   ├── history/                # Analysis history
+│   └── logs/                   # Application logs
+├── tests/                      # Test files
+├── legacy/                     # Legacy versions (archived)
+├── requirements.txt            # Basic dependencies
+├── requirements_new.txt        # Enhanced dependencies
+└── README.md                   # Documentation
 ```
 
 ## 🎯 Production Readiness Checklist

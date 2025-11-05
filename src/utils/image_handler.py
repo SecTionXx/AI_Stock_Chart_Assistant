@@ -492,11 +492,15 @@ def create_thumbnail(image_path: str, size: Tuple[int, int] = (200, 200)) -> str
 
 if __name__ == "__main__":
     # Image processor test
-    print("AI Stock Chart Assistant - Image Processor Test")
-    print("=" * 50)
-    
+    import logging
+    logging.basicConfig(level=logging.INFO)
+    logger = logging.getLogger(__name__)
+
+    logger.info("AI Stock Chart Assistant - Image Processor Test")
+    logger.info("=" * 50)
+
     processor = get_image_processor()
-    print(f"✓ Image processor initialized")
-    print(f"✓ Supported formats: {processor.supported_formats}")
-    print(f"✓ Max file size: {processor.max_file_size / (1024*1024):.1f}MB")
-    print(f"✓ Max dimension: {processor.max_dimension}px") 
+    logger.info(f"✓ Image processor initialized")
+    logger.info(f"✓ Supported formats: {processor.supported_formats}")
+    logger.info(f"✓ Max file size: {processor.max_file_size / (1024*1024):.1f}MB")
+    logger.info(f"✓ Max dimension: {processor.max_dimension}px") 

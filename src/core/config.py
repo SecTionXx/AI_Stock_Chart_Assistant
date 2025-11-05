@@ -282,28 +282,32 @@ def check_environment() -> bool:
     for var in required_env_vars:
         if not os.getenv(var):
             missing_vars.append(var)
-    
+
     if missing_vars:
-        print(f"Missing required environment variables: {', '.join(missing_vars)}")
-        print("Please create a .env file with the required variables.")
+        logger = logging.getLogger(__name__)
+        logger.error(f"Missing required environment variables: {', '.join(missing_vars)}")
+        logger.error("Please create a .env file with the required variables.")
         return False
-    
+
     return True
 
 if __name__ == "__main__":
     # Configuration test
-    print("AI Stock Chart Assistant - Configuration Test")
-    print("=" * 50)
-    
+    logger = logging.getLogger(__name__)
+    logging.basicConfig(level=logging.INFO)
+
+    logger.info("AI Stock Chart Assistant - Configuration Test")
+    logger.info("=" * 50)
+
     if check_environment():
-        print("✓ Environment variables configured")
-        
+        logger.info("✓ Environment variables configured")
+
         if config.validate_configuration():
-            print("✓ Configuration validation passed")
-            print(f"✓ Application: {config.app_name} v{config.version}")
-            print(f"✓ Theme: {config.ui.theme}")
-            print(f"✓ Logging level: {config.logging.level}")
+            logger.info("✓ Configuration validation passed")
+            logger.info(f"✓ Application: {config.app_name} v{config.version}")
+            logger.info(f"✓ Theme: {config.ui.theme}")
+            logger.info(f"✓ Logging level: {config.logging.level}")
         else:
-            print("✗ Configuration validation failed")
+            logger.error("✗ Configuration validation failed")
     else:
-        print("✗ Environment configuration incomplete") 
+        logger.error("✗ Environment configuration incomplete") 

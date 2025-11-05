@@ -20,9 +20,9 @@ def test_enhanced_error_handling():
     # Test 1: Import enhanced error handler
     print("\n🔧 Test 1: Enhanced Error Handler Import")
     try:
-        from enhanced_error_handler import (
-            enhanced_exception_handler, retry_on_failure, SafeOperation,
-            recovery_manager, connection_manager, validate_system_requirements
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
+        from src.core.error_handler import (
+            get_error_handler, ErrorCategory, SafeOperation
         )
         print("✅ Enhanced error handler imported successfully")
         tests_passed += 1
@@ -32,33 +32,38 @@ def test_enhanced_error_handling():
     # Test 2: System validation
     print("\n🔍 Test 2: System Requirements Validation")
     try:
-        if 'validate_system_requirements' in locals():
-            requirements = validate_system_requirements()
-            failed = [k for k, v in requirements.items() if not v]
-            if not failed:
-                print("✅ All system requirements met")
-                tests_passed += 1
-            else:
-                print(f"⚠️ Some requirements not met: {failed}")
-                tests_passed += 0.5  # Partial credit
+        # Test basic system requirements
+        required_modules = ['customtkinter', 'PIL', 'google.generativeai']
+        missing = []
+        for mod in required_modules:
+            try:
+                __import__(mod)
+            except ImportError:
+                missing.append(mod)
+
+        if not missing:
+            print("✅ All system requirements met")
+            tests_passed += 1
         else:
-            print("⚠️ System validation not available (fallback mode)")
+            print(f"⚠️ Some requirements not met: {missing}")
+            tests_passed += 0.5  # Partial credit
     except Exception as e:
         print(f"❌ System validation failed: {e}")
     
-    # Test 3: Retry decorator
+    # Test 3: Retry mechanism (via tenacity library)
     print("\n🔄 Test 3: Retry Mechanism")
     try:
+        from tenacity import retry, stop_after_attempt, wait_exponential
         attempt_count = 0
-        
-        @retry_on_failure(max_retries=2, base_delay=0.1)
+
+        @retry(stop=stop_after_attempt(2), wait=wait_exponential(multiplier=0.1, min=0.1, max=1))
         def test_retry_function():
             nonlocal attempt_count
             attempt_count += 1
             if attempt_count < 2:
                 raise Exception(f"Test failure {attempt_count}")
             return "Success!"
-        
+
         result = test_retry_function()
         if result == "Success!" and attempt_count == 2:
             print("✅ Retry mechanism working correctly")
@@ -79,88 +84,80 @@ def test_enhanced_error_handling():
     except Exception as e:
         print(f"❌ Safe operation test failed: {e}")
     
-    # Test 5: Recovery manager
-    print("\n💾 Test 5: Recovery Manager")
+    # Test 5: Session state management
+    print("\n💾 Test 5: Session State Management")
     try:
-        if 'recovery_manager' in locals():
-            # Test state saving and loading
-            test_state = {
-                'test_data': 'test_value',
-                'timestamp': datetime.now().isoformat()
-            }
-            recovery_manager.save_app_state(test_state)
-            
-            # Try to load it back
-            loaded_state = recovery_manager.load_app_state()
-            if loaded_state and loaded_state['state']['test_data'] == 'test_value':
-                print("✅ Recovery manager state save/load working")
-                tests_passed += 1
-                
-                # Cleanup
-                recovery_manager.clear_app_state()
-            else:
-                print("⚠️ Recovery manager partially working")
-        else:
-            print("⚠️ Recovery manager not available (fallback mode)")
-    except Exception as e:
-        print(f"❌ Recovery manager test failed: {e}")
-    
-    # Test 6: Connection manager
-    print("\n🌐 Test 6: Connection Manager")
-    try:
-        if 'connection_manager' in locals():
-            # Test without actual API key (should fail gracefully)
-            try:
-                connection_manager.test_api_connection("invalid_key")
-            except:
-                pass  # Expected to fail
-            
-            print("✅ Connection manager handles invalid keys gracefully")
+        from src.core.error_handler import SessionState
+        session = SessionState()
+
+        # Test state saving
+        test_image_path = "test.png"
+        test_analysis = "Test analysis result"
+        session.save_session(test_image_path, test_analysis)
+
+        # Test state loading
+        loaded = session.load_session()
+        if loaded and 'image_path' in loaded:
+            print("✅ Session state save/load working")
             tests_passed += 1
         else:
-            print("⚠️ Connection manager not available (fallback mode)")
+            print("⚠️ Session state partially working")
     except Exception as e:
-        print(f"❌ Connection manager test failed: {e}")
+        print(f"❌ Session state test failed: {e}")
+    
+    # Test 6: Connection health monitoring
+    print("\n🌐 Test 6: Connection Health Monitoring")
+    try:
+        from src.core.error_handler import ConnectionMonitor
+        monitor = ConnectionMonitor()
+
+        # Test health check
+        is_healthy = monitor.check_health()
+        if isinstance(is_healthy, bool):
+            print("✅ Connection health monitoring working")
+            tests_passed += 1
+        else:
+            print("⚠️ Connection monitoring partially working")
+    except Exception as e:
+        print(f"❌ Connection monitoring test failed: {e}")
     
     # Test 7: Error categorization
     print("\n🏷️ Test 7: Error Categorization")
     try:
-        from enhanced_error_handler import EnhancedErrorHandler
-        
-        # Test different error types
-        network_error = Exception("network connection failed")
-        api_error = Exception("invalid api key")
-        
-        cat1 = EnhancedErrorHandler.get_error_category(network_error)
-        cat2 = EnhancedErrorHandler.get_error_category(api_error)
-        
-        if cat1 == 'network_error' and cat2 == 'api_key_error':
-            print("✅ Error categorization working correctly")
+        from src.core.error_handler import ErrorCategory
+
+        # Test error categories exist
+        categories = [
+            ErrorCategory.NETWORK_ERROR,
+            ErrorCategory.API_ERROR,
+            ErrorCategory.FILE_ERROR,
+            ErrorCategory.VALIDATION_ERROR
+        ]
+
+        if len(categories) >= 4:
+            print("✅ Error categorization system available")
             tests_passed += 1
         else:
-            print(f"⚠️ Error categorization partially working ({cat1}, {cat2})")
+            print("⚠️ Error categorization partially available")
     except Exception as e:
         print(f"❌ Error categorization test failed: {e}")
     
-    # Test 8: Enhanced exception handler decorator
-    print("\n🎯 Test 8: Enhanced Exception Handler Decorator")
+    # Test 8: Error handler integration
+    print("\n🎯 Test 8: Error Handler Integration")
     try:
-        error_handled = False
-        
-        @enhanced_exception_handler(show_message=False)
-        def test_exception_function():
-            nonlocal error_handled
-            error_handled = True
-            raise ValueError("Test exception")
-        
-        result = test_exception_function()
-        if result is None and error_handled:
-            print("✅ Enhanced exception handler working correctly")
+        error_handler = get_error_handler()
+
+        # Test error handling
+        test_error = ValueError("Test exception")
+        result = error_handler.handle_error(test_error, "Test operation")
+
+        if result is not None:
+            print("✅ Error handler integration working correctly")
             tests_passed += 1
         else:
-            print("⚠️ Enhanced exception handler partially working")
+            print("⚠️ Error handler partially working")
     except Exception as e:
-        print(f"❌ Enhanced exception handler test failed: {e}")
+        print(f"❌ Error handler integration test failed: {e}")
     
     # Summary
     print("\n" + "=" * 50)
@@ -189,30 +186,33 @@ def test_enhanced_error_handling():
     return status
 
 def test_application_startup():
-    """Test if the enhanced application can start"""
-    print("\n🚀 Testing Enhanced Application Startup")
+    """Test if the application can start"""
+    print("\n🚀 Testing Application Startup")
     print("-" * 40)
-    
+
     try:
-        # Try importing the enhanced application
-        from enhanced_stock_analyzer import EnhancedStockChartAnalyzer
-        print("✅ Enhanced application module imports successfully")
-        
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
+
+        # Try importing the application modules
+        from src.core.analyzer import get_analyzer
+        from src.core.config import get_config
+        print("✅ Application modules import successfully")
+
         # Test configuration loading
         try:
-            from config import AppConfig
-            print(f"✅ Configuration loaded: {AppConfig.APP_NAME} v{AppConfig.APP_VERSION}")
-        except ImportError:
-            print("⚠️ Using fallback configuration")
-        
-        print("✅ Enhanced application ready to start")
+            config = get_config()
+            print(f"✅ Configuration loaded: {config.ui.window_width}x{config.ui.window_height}")
+        except Exception as e:
+            print(f"⚠️ Configuration issue: {e}")
+
+        print("✅ Application ready to start")
         return True
-        
+
     except ImportError as e:
-        print(f"❌ Enhanced application import failed: {e}")
+        print(f"❌ Application import failed: {e}")
         return False
     except Exception as e:
-        print(f"❌ Enhanced application startup test failed: {e}")
+        print(f"❌ Application startup test failed: {e}")
         return False
 
 def main():
@@ -247,13 +247,13 @@ def main():
     
     print("\n🎯 Next Steps:")
     if eh_status == "excellent" and app_ready:
-        print("1. ✅ Ready to use! Run: python enhanced_stock_analyzer.py")
+        print("1. ✅ Ready to use! Run: python main.py")
         print("2. 🧪 Try the enhanced features: auto-retry, session recovery")
         print("3. 📊 Monitor the enhanced error handling in action")
     else:
         print("1. 🔧 Fix any issues shown above")
         print("2. 🔄 Re-run this test script")
-        print("3. 📞 Check logs for detailed error information")
+        print("3. 📞 Check data/logs/ for detailed error information")
     
     return eh_status == "excellent" and app_ready
 

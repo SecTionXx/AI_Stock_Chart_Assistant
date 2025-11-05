@@ -119,15 +119,17 @@ def test_image_loading(image_path):
 def test_config_import():
     """Test configuration import"""
     print("\n⚙️ Testing configuration import...")
-    
+
     try:
-        from config import AppConfig
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
+        from src.core.config import get_config
+        config = get_config()
         print("✅ Config module imported successfully")
-        print(f"   App Name: {AppConfig.APP_NAME}")
-        print(f"   Version: {AppConfig.APP_VERSION}")
+        print(f"   Window Size: {config.ui.window_width}x{config.ui.window_height}")
+        print(f"   Theme: {config.ui.theme}")
         return True
-    except ImportError:
-        print("⚠️ Config module not found - using fallback configuration")
+    except ImportError as e:
+        print(f"⚠️ Config module not found: {e}")
         return False
 
 def test_api_connection():
@@ -206,9 +208,9 @@ def run_all_tests():
     
     print("\n📋 Next Steps:")
     if tests_passed < total_tests:
-        print("1. Install missing dependencies: pip install -r requirements.txt")
+        print("1. Install missing dependencies: pip install -r requirements_new.txt")
         print("2. Set up your API key: set GEMINI_API_KEY=your_key_here")
-    print("3. Run the application: python stock_chart_analyzer.py")
+    print("3. Run the application: python main.py")
     
     return tests_passed == total_tests
 

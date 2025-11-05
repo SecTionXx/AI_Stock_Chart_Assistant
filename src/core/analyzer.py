@@ -529,15 +529,19 @@ def get_analyzer() -> StockChartAnalyzer:
 
 if __name__ == "__main__":
     # Analyzer test
-    print("AI Stock Chart Assistant - Analyzer Test")
-    print("=" * 50)
-    
+    import logging
+    logging.basicConfig(level=logging.INFO)
+    logger = logging.getLogger(__name__)
+
+    logger.info("AI Stock Chart Assistant - Analyzer Test")
+    logger.info("=" * 50)
+
     # Test API connection
     success, message = analyzer.test_api_connection()
     if success:
-        print("✓ API connection test passed")
+        logger.info("✓ API connection test passed")
     else:
-        print(f"✗ API connection test failed: {message}")
-    
-    print(f"✓ Analyzer initialized with model: {analyzer.api_config['model']}")
-    print(f"✓ Rate limit: {analyzer.max_requests_per_window} requests per {analyzer.rate_limit_window}s") 
+        logger.error(f"✗ API connection test failed: {message}")
+
+    logger.info(f"✓ Analyzer initialized with model: {analyzer.api_config['model']}")
+    logger.info(f"✓ Rate limit: {analyzer.max_requests_per_window} requests per {analyzer.rate_limit_window}s") 

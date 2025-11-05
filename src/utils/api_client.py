@@ -573,20 +573,24 @@ def get_gemini_client() -> GeminiAPIClient:
 
 if __name__ == "__main__":
     # API client test
-    print("AI Stock Chart Assistant - API Client Test")
-    print("=" * 50)
-    
+    import logging
+    logging.basicConfig(level=logging.INFO)
+    logger = logging.getLogger(__name__)
+
+    logger.info("AI Stock Chart Assistant - API Client Test")
+    logger.info("=" * 50)
+
     # Test connectivity
     connectivity = api_client.test_connectivity()
     for service, status in connectivity.items():
         status_icon = "✓" if status else "✗"
-        print(f"{status_icon} {service}: {'Connected' if status else 'Disconnected'}")
-    
+        logger.info(f"{status_icon} {service}: {'Connected' if status else 'Disconnected'}")
+
     # Test Gemini API
     success, message = gemini_client.test_connection()
     status_icon = "✓" if success else "✗"
-    print(f"{status_icon} Gemini API: {message}")
-    
+    logger.info(f"{status_icon} Gemini API: {message}")
+
     # Start monitoring
     api_client.start_monitoring()
-    print("✓ Connection monitoring started") 
+    logger.info("✓ Connection monitoring started") 

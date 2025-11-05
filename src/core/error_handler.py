@@ -204,11 +204,12 @@ class SessionState:
 
 class ErrorHandler:
     """Advanced error handling with retry mechanisms and user guidance."""
-    
+
     def __init__(self):
         self.config = get_config()
         self.session_state = SessionState()
         self.error_history: List[ErrorInfo] = []
+        self.error_history_lock = threading.Lock()  # Thread-safe access to error_history
         self.connection_status = {"api": True, "network": True}
         self._monitoring_active = False
         
@@ -337,10 +338,11 @@ class ErrorHandler:
         
         # Log error
         self._log_error(error_info)
-        
-        # Add to history
-        self.error_history.append(error_info)
-        
+
+        # Add to history (thread-safe)
+        with self.error_history_lock:
+            self.error_history.append(error_info)
+
         # Update connection status
         self._update_connection_status(category)
         
@@ -472,16 +474,18 @@ class ErrorHandler:
     
     def get_error_summary(self) -> Dict[str, Any]:
         """Get summary of recent errors."""
-        recent_errors = [
-            error for error in self.error_history
-            if datetime.now() - error.timestamp < timedelta(hours=1)
-        ]
-        
+        # Thread-safe read of error history
+        with self.error_history_lock:
+            recent_errors = [
+                error for error in self.error_history
+                if datetime.now() - error.timestamp < timedelta(hours=1)
+            ]
+
         category_counts = {}
         for error in recent_errors:
             category = error.category.value
             category_counts[category] = category_counts.get(category, 0) + 1
-        
+
         return {
             "total_errors": len(recent_errors),
             "category_breakdown": category_counts,
@@ -490,8 +494,9 @@ class ErrorHandler:
         }
     
     def clear_error_history(self) -> None:
-        """Clear error history."""
-        self.error_history.clear()
+        """Clear error history (thread-safe)."""
+        with self.error_history_lock:
+            self.error_history.clear()
         logger.info("Error history cleared")
     
     def cleanup(self) -> None:
@@ -521,9 +526,13 @@ def handle_exception(func: Callable) -> Callable:
 
 if __name__ == "__main__":
     # Error handler test
-    print("AI Stock Chart Assistant - Error Handler Test")
-    print("=" * 50)
-    
+    import logging
+    logging.basicConfig(level=logging.INFO)
+    logger = logging.getLogger(__name__)
+
+    logger.info("AI Stock Chart Assistant - Error Handler Test")
+    logger.info("=" * 50)
+
     # Test error classification
     test_errors = [
         ConnectionError("Network connection failed"),
@@ -531,12 +540,12 @@ if __name__ == "__main__":
         PermissionError("Access denied"),
         Exception("Unknown error occurred")
     ]
-    
+
     for error in test_errors:
         error_info = error_handler.handle_error(error, "Test context")
-        print(f"Error: {error}")
-        print(f"Category: {error_info.category.value}")
-        print(f"Severity: {error_info.severity.value}")
-        print(f"User Message: {error_info.user_message}")
-        print(f"Can Retry: {error_info.can_retry}")
-        print("-" * 30) 
+        logger.info(f"Error: {error}")
+        logger.info(f"Category: {error_info.category.value}")
+        logger.info(f"Severity: {error_info.severity.value}")
+        logger.info(f"User Message: {error_info.user_message}")
+        logger.info(f"Can Retry: {error_info.can_retry}")
+        logger.info("-" * 30) 

@@ -16,7 +16,7 @@ Your AI Stock Chart Assistant is now ready to use. All dependencies are installe
 1. Open the `.env` file in your project root
 2. Replace `your_gemini_api_key_here` with your actual API key:
    ```
-   GEMINI_API_KEY=AIzaSyB7M51Kxb3EK-avdlwVPJPATqpErKcKp14
+   GEMINI_API_KEY=your_api_key_here
    ```
 3. Save the file
 

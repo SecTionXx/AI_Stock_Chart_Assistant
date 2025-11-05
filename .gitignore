@@ -131,7 +131,8 @@ dmypy.json
 # Project specific
 *.log
 logs/
-data/cache/
+data/
+legacy/
 exports/temp/
 .vscode/
 .idea/
@@ -139,8 +140,14 @@ exports/temp/
 *.swo
 *~
 
+# Test files
+test_chart.png
+test_*.png
+
 # API Keys and sensitive data
 .env
+.env.local
+.env.*.local
 config_local.py
 secrets.json
 
